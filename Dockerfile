@@ -1,4 +1,4 @@
-FROM linuxserver/webtop:ubuntu-xfce-5edfcc54-ls12
+FROM linuxserver/webtop:ubuntu-xfce-9e7f69a8-ls14
 
 # Upstream starts Xvfb with a 15360x8640 screen, which pins ~600 MB for the
 # framebuffer alone and OOM-kills the desktop on Railway's 512 MB Trial plan.
