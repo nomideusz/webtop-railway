@@ -7,7 +7,6 @@ RUN apt-get update \
  && apt-get install -y --only-upgrade chromium chromium-common chromium-l10n \
  && rm -rf /var/lib/apt/lists/* \
  && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' chromium)" ge "$CHROMIUM_MIN" \
- && mv /usr/bin/chromium /usr/bin/chromium-browser \
  && sed -i 's#^Exec=[^ ]*#Exec=/usr/local/bin/wrapped-chromium#g' /usr/share/applications/chromium.desktop
 
 # MAX_RES capped the old base's Xvfb (15360x8640 pinned ~600 MB). Selkies 2.3 starts its own
