@@ -1,0 +1,11 @@
+#!/bin/sh
+# A 4K client can exhaust 512 MiB after the health check has passed.
+# Follow the LXQt template on small services and honor manual overrides.
+[ -n "${SELKIES_MANUAL_WIDTH}${SELKIES_MANUAL_HEIGHT}" ] && exit 0
+max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null)
+case "$max" in ''|max|*[!0-9]*) exit 0 ;; esac
+[ "$max" -lt 734003200 ] || exit 0
+printf 1920 > /run/s6/container_environment/SELKIES_MANUAL_WIDTH
+printf 1080 > /run/s6/container_environment/SELKIES_MANUAL_HEIGHT
+[ -n "$SELKIES_SCALING_DPI" ] || printf 96 > /run/s6/container_environment/SELKIES_SCALING_DPI
+echo "[railway] $((max >> 20)) MiB of memory: desktop locked at 1920x1080 (give it 1 GB to resize to your window)"

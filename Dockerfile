@@ -1,17 +1,18 @@
-FROM linuxserver/webtop:ubuntu-xfce-14282511-ls17
+FROM linuxserver/webtop:ubuntu-xfce-7687af21-ls19
 
-# Force a new apt layer for the Chromium security release. Keep the image launcher
-# when the package reinstalls its own copy. Fail if the mirror is still behind.
+# Fail the build if the security update has not reached the mirror.
+# Restore the image launcher when Chromium reinstalls its own desktop file.
+ARG PASSWD_MIN=1:4.17.4-2ubuntu3.2
 ARG CHROMIUM_MIN=156.0.8078.159-1xtradeb1.2604.1
 RUN apt-get update \
- && apt-get install -y --only-upgrade chromium chromium-common chromium-l10n \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade passwd login.defs chromium chromium-common chromium-l10n \
  && rm -rf /var/lib/apt/lists/* \
+ && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' passwd)" ge "$PASSWD_MIN" \
  && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' chromium)" ge "$CHROMIUM_MIN" \
  && sed -i 's#^Exec=[^ ]*#Exec=/usr/local/bin/wrapped-chromium#g' /usr/share/applications/chromium.desktop
 
-# MAX_RES capped the old base's Xvfb (15360x8640 pinned ~600 MB). Selkies 2.3 starts its own
-# Xvfb and sizes the screen to the viewer's window; a 4K window peaked at 331-487 MB under a
-# 512 MB limit in testing, with no OOM kill, so nothing is locked. Kept for older bases.
+# Retain MAX_RES for older bases. Selkies 2.3 uses the manual screen size
+# set by 15-small-plan-resolution on services with less than 700 MiB.
 ENV MAX_RES=3840x2160
 
 # The Selkies 2.3 base has no nginx: Selkies serves the desktop itself, asking for
@@ -21,4 +22,4 @@ ENV MAX_RES=3840x2160
 # this repo still probe after an update.
 ENV CUSTOM_PORT=3002 SELKIES_ADDR=127.0.0.1
 COPY root/ /
-RUN chmod +x /custom-services.d/drop-file-cache /custom-services.d/railway-proxy /usr/local/bin/drop-file-cache /usr/local/bin/railway-proxy
+RUN chmod +x /custom-cont-init.d/15-small-plan-resolution /custom-services.d/drop-file-cache /custom-services.d/railway-proxy /usr/local/bin/drop-file-cache /usr/local/bin/railway-proxy
